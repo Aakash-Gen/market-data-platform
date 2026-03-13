@@ -85,43 +85,6 @@ flowchart TD
     style API fill:#e3f2fd,stroke:#1565c0
 ```
 
-### Text Diagram (fallback)
-
-```
-                         ┌──────────────────────────────────────────────────────────┐
-                         │                   INGESTION LAYER                        │
-                         │                                                          │
-  NSE CM UDP ──────────► │  DMAFeedReader ──┐                                       │
-  NSE FO UDP ──────────► │  DMAFeedReader ──┤                                       │
-                         │                  ├─► Normalizer ─► Deduplicator          │
-  Snapshot A ──────────► │  SnapshotReader ─┤         │           │                 │
-  Snapshot B ──────────► │  SnapshotReader ─┘         │      SequenceTracker        │
-                         │                            │           │                 │
-                         └────────────────────────────┼───────────┼─────────────────┘
-                                                       ▼           ▼
-                                              ┌─────────────────────────┐
-                                              │  Kafka: market.ticks    │
-                                              │     .normalized         │
-                                              └──────┬──────────────────┘
-                                                     │
-                          ┌──────────────────────────┼──────────────────────────┐
-                          │                          │                          │
-                          ▼                          ▼                          ▼
-               ┌──────────────────┐      ┌──────────────────┐      ┌──────────────────┐
-               │   Tick Store     │      │  WS Publisher    │      │  Replay Engine   │
-               │  (TimescaleDB)   │      │   + Ring Buffer  │      │  (reads DB,      │
-               │                 │      │   (Redis)        │      │  re-injects to   │
-               │  candles_1m MV  │      │                  │      │  same Kafka)     │
-               │  candles_5m MV  │      │                  │      └──────────────────┘
-               └──────┬───────────┘      └────────┬─────────┘
-                      │                           │
-                      ▼                           ▼
-           ┌─────────────────────┐     ┌────────────────────┐
-           │  Historical API     │     │   WebSocket        │
-           │  FastAPI :8000      │     │   Server :8001     │
-           └─────────────────────┘     └────────────────────┘
-```
-
 ---
 
 ## 2. Component Descriptions
