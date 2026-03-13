@@ -9,42 +9,42 @@ A high-throughput market data platform for Indian equities and options capable o
 ```mermaid
 flowchart TD
     subgraph EXCHANGE["Exchange Feeds (NSE/BSE)"]
-        DMA["DMA UDP Multicast\n(Tick-by-Tick)"]
-        SNAP_A["Snapshot Feed A\n(Redundant)"]
-        SNAP_B["Snapshot Feed B\n(Redundant)"]
+        DMA["DMA UDP Multicast<br/>(Tick-by-Tick)"]
+        SNAP_A["Snapshot Feed A<br/>(Redundant)"]
+        SNAP_B["Snapshot Feed B<br/>(Redundant)"]
     end
 
     subgraph INGESTION["Ingestion Layer"]
         direction TB
-        NRM["Normalizer\n(exchange binary → NormalizedTick)"]
-        DEDUP["Deduplicator\n(Redis SETNX + LRU fallback)"]
-        SEQ["SequenceTracker\n(gap detection + reorder buffer)"]
+        NRM["Normalizer<br/>(exchange binary → NormalizedTick)"]
+        DEDUP["Deduplicator<br/>(Redis SETNX + LRU fallback)"]
+        SEQ["SequenceTracker<br/>(gap detection + reorder buffer)"]
     end
 
     subgraph BUS["Message Bus"]
-        KAFKA[("Kafka\nmarket.ticks.normalized\n(16 partitions, keyed by symbol)")]
+        KAFKA[("Kafka<br/>market.ticks.normalized<br/>(16 partitions, keyed by symbol)")]
     end
 
     subgraph STORAGE["Storage Layer"]
-        TSDB[("TimescaleDB\nticks hypertable\n1-day chunks · 8 symbol partitions")]
-        C1M["candles_1m\n(continuous aggregate)"]
-        C5M["candles_5m\n(continuous aggregate)"]
-        COLD["Cold Storage\n(Parquet / S3)\n> 90 days"]
+        TSDB[("TimescaleDB<br/>ticks hypertable<br/>1-day chunks · 8 symbol partitions")]
+        C1M["candles_1m<br/>(continuous aggregate)"]
+        C5M["candles_5m<br/>(continuous aggregate)"]
+        COLD["Cold Storage<br/>(Parquet / S3)<br/>90+ days"]
     end
 
     subgraph REALTIME["Real-Time Layer"]
-        RING["Ring Buffer\n(Redis LIST · 10K ticks/symbol)"]
-        WSSRV["WebSocket Server :8001\nsubscribe · backfill · LIVE/STALE"]
-        CLIENTS["WS Clients\n(multiple, per-symbol queues)"]
+        RING["Ring Buffer<br/>(Redis LIST · 10K ticks/symbol)"]
+        WSSRV["WebSocket Server :8001<br/>subscribe · backfill · LIVE/STALE"]
+        CLIENTS["WS Clients<br/>(multiple, per-symbol queues)"]
     end
 
     subgraph REPLAY["Replay Engine"]
-        RE["ReplayEngine\n(reads DB or Parquet)"]
-        HEAP["HeapScheduler\n(min-heap merge · N symbols)"]
+        RE["ReplayEngine<br/>(reads DB or Parquet)"]
+        HEAP["HeapScheduler<br/>(min-heap merge · N symbols)"]
     end
 
     subgraph API["Historical API :8000"]
-        FASTAPI["FastAPI\n/ticks · /candles · /instruments · /replay"]
+        FASTAPI["FastAPI<br/>/ticks · /candles · /instruments · /replay"]
     end
 
     DMA -->|raw UDP packets| NRM
